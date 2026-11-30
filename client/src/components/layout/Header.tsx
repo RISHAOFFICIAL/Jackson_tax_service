@@ -59,42 +59,42 @@ export default function Header() {
           </nav>
 
           {/* Desktop CTAs */}
-          <div className="hidden lg:flex items-center gap-2.5">
+          <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
             <a href={PORTAL} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" size="sm">
-                <Upload className="w-4 h-4 mr-2" />
+              <Button variant="outline" size="sm" className="whitespace-nowrap">
+                <Upload className="w-4 h-4 mr-1.5" />
                 Client Portal
               </Button>
             </a>
             <a href={CALENDLY} target="_blank" rel="noopener noreferrer">
-              <Button variant="gold" size="sm">
-                <Calendar className="w-4 h-4 mr-2" />
+              <Button variant="gold" size="sm" className="whitespace-nowrap">
+                <Calendar className="w-4 h-4 mr-1.5" />
                 Book Appointment
               </Button>
             </a>
             {isAuthenticated ? (
-              <div className="flex items-center gap-1 ml-1">
+              <div className="flex items-center gap-1 ml-1 flex-shrink-0">
                 <Link href="/student-portal">
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" className="whitespace-nowrap">
                     <GraduationCap className="w-4 h-4 mr-1.5" />
                     {user?.name}
                   </Button>
                 </Link>
                 {isAdmin && (
                   <Link href="/admin">
-                    <Button variant="ghost" size="sm">
+                    <Button variant="ghost" size="sm" className="whitespace-nowrap">
                       <Shield className="w-4 h-4 mr-1.5" />
                       Admin
                     </Button>
                   </Link>
                 )}
-                <Button variant="ghost" size="sm" onClick={logout}>
+                <Button variant="ghost" size="sm" onClick={logout} className="whitespace-nowrap">
                   Logout
                 </Button>
               </div>
             ) : (
               <Link href="/login" className="ml-1">
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" className="whitespace-nowrap">
                   <LogIn className="w-4 h-4 mr-1.5" />
                   Student Login
                 </Button>

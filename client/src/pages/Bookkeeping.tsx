@@ -87,7 +87,7 @@ export default function Bookkeeping() {
         <div className="absolute inset-0 texture-diagonal" />
         <div className="absolute top-0 left-0 right-0 gold-rule-top" />
         <div className="absolute -top-24 left-[15%] h-80 w-80 rounded-full bg-gold/12 blur-[110px]" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 lg:pt-28 lg:pb-24 text-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 lg:pt-20 lg:pb-14 text-center">
           <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/30 text-gold-light px-5 py-2.5 rounded-full text-sm font-semibold mb-8 animate-hero">
             <BookOpen className="w-4 h-4" />
             Bookkeeping by Lexis Sapphire Financial
@@ -109,7 +109,7 @@ export default function Bookkeeping() {
       </section>
 
       {/* Pricing */}
-      <section className="py-16 lg:py-24 bg-surface">
+      <section className="py-12 lg:py-16 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
