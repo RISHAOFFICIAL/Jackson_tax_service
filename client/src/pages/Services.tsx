@@ -42,7 +42,7 @@ const servicesDetail = [
   {
     title: "Monthly Bookkeeping",
     icon: BookOpen,
-    tagline: "By our partner, Lexis Sapphire Financial",
+    tagline: "Monthly bookkeeping, handled for you",
     description:
       "Clean books every month, so you always know what you made — and tax time is a folder, not a shoebox.",
     price: "From $299/month",

@@ -7,11 +7,11 @@ import { SectionHeading } from "../components/ui/SectionHeading";
 // Document uploads run through QuickBooks: every bookkeeping client is
 // onboarded in QuickBooks Online, which provides the secure document link.
 // There is no single public upload URL, so the page directs visitors to
-// email Lexis Sapphire Financial to get set up. Do NOT link the demo Client
+// email Jackson Tax Service to get set up. Do NOT link the demo Client
 // Upload Dashboard preview: nothing uploaded there is sent or saved.
 
-// Contact email for Lexis Sapphire Financial bookkeeping.
-const BOOKKEEPING_EMAIL = "lexissapphire@gmail.com";
+// Contact email for bookkeeping inquiries.
+const BOOKKEEPING_EMAIL = "ajackstaxservice@gmail.com";
 
 const tiers = [
   {
@@ -90,7 +90,7 @@ export default function Bookkeeping() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 lg:pt-20 lg:pb-14 text-center">
           <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/30 text-gold-light px-5 py-2.5 rounded-full text-sm font-semibold mb-8 animate-hero">
             <BookOpen className="w-4 h-4" />
-            Bookkeeping by Lexis Sapphire Financial
+            Monthly bookkeeping, handled for you
           </div>
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-semibold mb-7 animate-hero tracking-tight">
             <span className="text-white">Clean books,</span>{" "}
@@ -103,7 +103,7 @@ export default function Bookkeeping() {
             made — and tax time is a folder, not a shoebox.”
           </p>
           <p className="text-sm text-gold-light/80 font-medium tracking-wide animate-hero" style={{ animationDelay: "140ms" }}>
-            — Risha Smith, Lexis Sapphire Financial · Partner of Jackson Tax Service
+            — Austin Jackson, Jackson Tax Service
           </p>
         </div>
       </section>

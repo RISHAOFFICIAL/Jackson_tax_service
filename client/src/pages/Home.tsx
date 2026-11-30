@@ -30,7 +30,7 @@ const services = [
   },
   {
     title: "Monthly Bookkeeping",
-    description: "By our partner Lexis Sapphire Financial. Clean books every month, tax-ready year end.",
+    description: "Clean books every month, tax-ready year end.",
     price: "From $299/month",
     icon: BookOpen,
     features: ["Monthly reconciliation", "Expense tracking", "Simple monthly reports"],
@@ -86,7 +86,7 @@ const faqItems = [
   },
   {
     question: "What types of businesses do you work with?",
-    answer: "Sole proprietors, LLCs, S-corporations, C-corporations, and partnerships. Our partner Lexis Sapphire Financial also handles monthly bookkeeping year-round.",
+    answer: "Sole proprietors, LLCs, S-corporations, C-corporations, and partnerships. We also handle monthly bookkeeping year-round.",
   },
   {
     question: "Do I have to come into the office?",
@@ -309,7 +309,7 @@ export default function Home() {
                 <div>
                   <p className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em] text-gold-light mb-5">
                     <span className="h-px w-8 bg-gold-light/60" aria-hidden />
-                    Partner spotlight
+                    Bookkeeping
                   </p>
                   <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1] font-semibold text-white mb-5">
                     Monthly bookkeeping,{" "}
@@ -318,8 +318,7 @@ export default function Home() {
                     </span>
                   </h2>
                   <p className="text-white/70 text-lg leading-relaxed mb-2 max-w-xl">
-                    Our partner <span className="text-white font-semibold">Lexis Sapphire Financial</span> keeps
-                    your books clean every month, so you always know what you made — and tax time is a
+                    We keep your books clean every month, so you always know what you made — and tax time is a
                     folder, not a shoebox.
                   </p>
                   <p className="text-gold-light font-bold text-lg mb-8">Plans from $299/month</p>
