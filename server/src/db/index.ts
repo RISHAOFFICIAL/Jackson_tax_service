@@ -12,6 +12,15 @@ export async function createDbConnection() {
   const isProd = process.env.NODE_ENV === "production";
 
   if (isProd) {
+    // TiDB Cloud (and most hosted MySQL) requires TLS; enable it for any
+    // non-local host so queries do not fail with "insecure transport".
+    let useSsl = false;
+    try {
+      const host = new URL(connectionString).hostname;
+      useSsl = host !== "localhost" && host !== "127.0.0.1";
+    } catch {
+      useSsl = false;
+    }
     pool = mysql.createPool({
       uri: connectionString,
       waitForConnections: true,
@@ -19,6 +28,7 @@ export async function createDbConnection() {
       queueLimit: 0,
       enableKeepAlive: true,
       keepAliveInitialDelay: 0,
+      ...(useSsl ? { ssl: { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } } : {}),
     });
     db = drizzle(pool, { schema, mode: "default" });
   } else {
