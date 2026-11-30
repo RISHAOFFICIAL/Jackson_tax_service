@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { createDbConnection } from "./db/index.js";
+import { ensureDatabaseSetup } from "./db/setup.js";
 import { createContext } from "./trpc/index.js";
 import { publicRouter } from "./trpc/routers/public.js";
 import { protectedRouter } from "./trpc/routers/protected.js";
@@ -26,6 +27,10 @@ async function main() {
   // Initialize database
   await createDbConnection();
   console.log("Database connected successfully");
+
+  // First-boot setup: create the application database, tables, and seed
+  // data if they do not exist yet. No-op once set up.
+  await ensureDatabaseSetup();
 
   const app = express();
 
