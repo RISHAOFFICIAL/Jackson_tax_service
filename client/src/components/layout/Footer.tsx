@@ -133,6 +133,9 @@ export default function Footer() {
             <Link href="/terms" className="text-white/40 hover:text-gold-light transition text-sm">
               Terms of Service
             </Link>
+            <a href="https://lexissapphirestudio.com/" target="_blank" rel="noopener noreferrer" className="text-white/40 hover:text-gold-light transition text-sm">
+              Built by Lexis Sapphire Studio
+            </a>
           </div>
         </div>
       </div>
