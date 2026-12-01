@@ -100,15 +100,16 @@ export default function StudentPortal() {
       setLoading(true);
       try {
         const client = getTrpcClient(token);
-        const [vids, bun, prog, certs] = await Promise.all([
+        const [vids, bun, prog, certs, allProg] = await Promise.all([
           client.protected.getAllVideos.query(),
           client.public.getBundles.query(),
           client.protected.getStudentProgress.query(),
           client.protected.getCertificates.query(),
+          client.protected.getAllProgress.query(),
         ]);
         setVideos(vids as Video[]);
         setBundles(bun as Bundle[]);
-        setProgress(prog as any);
+        setProgress(allProg as any);
         setCertificates(certs as Certificate[]);
         setOverallProgress((prog as any).overallProgress || 0);
 
@@ -138,7 +139,8 @@ export default function StudentPortal() {
 
       // Refresh progress
       const prog = await client.protected.getStudentProgress.query();
-      setProgress(prog as any);
+      const allProg = await client.protected.getAllProgress.query();
+      setProgress(allProg as any);
       setOverallProgress((prog as any).overallProgress || 0);
     } catch (err: any) {
       console.error("Failed to update progress:", err);
