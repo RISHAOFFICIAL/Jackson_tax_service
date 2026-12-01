@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import {
   GraduationCap, PlayCircle, CheckCircle, Clock, MessageCircle,
   ThumbsUp, Award, BookOpen, ChevronRight, X, Send, Loader2,
@@ -53,6 +53,7 @@ interface Comment {
 
 interface Certificate {
   id: number;
+  bundleId: string;
   bundleName: string;
   issuedAt: string;
   certificateUrl: string | null;
@@ -482,7 +483,15 @@ export default function StudentPortal() {
                           <p className="text-sm font-medium text-primary">{cert.bundleName}</p>
                           <p className="text-xs text-gray-500">Issued: {new Date(cert.issuedAt).toLocaleDateString()}</p>
                         </div>
-                        <Award className="w-6 h-6 text-gold" />
+                        <div className="flex items-center gap-3">
+                          <Link
+                            href={`/certificates/${user?.id}/${cert.bundleId}`}
+                            className="text-sm font-semibold text-gold-dark hover:text-gold transition"
+                          >
+                            View Certificate
+                          </Link>
+                          <Award className="w-6 h-6 text-gold" />
+                        </div>
                       </div>
                     ))}
                   </div>
