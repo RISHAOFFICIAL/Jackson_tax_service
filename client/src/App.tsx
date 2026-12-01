@@ -9,6 +9,7 @@ import Resources from "./pages/Resources";
 import Login from "./pages/Login";
 import StudentPortal from "./pages/StudentPortal";
 import Certificate from "./pages/Certificate";
+import ChangePassword from "./pages/ChangePassword";
 import AdminDashboard from "./pages/AdminDashboard";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/login" component={Login} />
         <Route path="/student-portal" component={StudentPortal} />
         <Route path="/certificates/:userId/:bundleId" component={Certificate} />
+        <Route path="/change-password" component={ChangePassword} />
         <Route path="/admin" component={AdminDashboard} />
         <Route path="/privacy" component={PrivacyPolicy} />
         <Route path="/terms" component={TermsOfService} />

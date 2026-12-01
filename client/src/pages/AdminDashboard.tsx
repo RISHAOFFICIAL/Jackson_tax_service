@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import {
   Users, CheckCircle, XCircle, Video, MessageCircle, Award,
   BookOpen, BarChart3, LogOut, Loader2, Search, Trash2, Shield,
@@ -179,10 +179,15 @@ export default function AdminDashboard() {
               <p className="text-sm text-gray-500">Welcome, {user?.name}</p>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => { logout(); setLocation("/"); }}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Logout
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link href="/change-password">
+              <Button variant="outline" size="sm">Change Password</Button>
+            </Link>
+            <Button variant="outline" size="sm" onClick={() => { logout(); setLocation("/"); }}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
         </div>
 
         {error && (

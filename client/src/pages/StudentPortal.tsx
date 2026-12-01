@@ -210,6 +210,9 @@ export default function StudentPortal() {
             <h1 className="text-3xl font-bold text-primary">Student Portal</h1>
             <p className="text-gray-500">Welcome, {user?.name}</p>
           </div>
+          <Link href="/change-password" className="text-sm font-semibold text-gold-dark hover:text-gold transition">
+            Change Password
+          </Link>
         </div>
 
         {/* Progress Dashboard */}

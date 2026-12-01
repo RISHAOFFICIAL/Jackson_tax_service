@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { protectedProcedure, router } from "../index.js";
 import { schema, getDb } from "../../db/index.js";
+import { hashPassword, comparePassword } from "../../auth/index.js";
 import { eq, and, count, desc } from "drizzle-orm";
 
 export const protectedRouter = router({
@@ -14,6 +16,35 @@ export const protectedRouter = router({
       .limit(1);
     return result[0] || null;
   }),
+
+  // Change own password
+  changePassword: protectedProcedure
+    .input(z.object({
+      currentPassword: z.string().min(1),
+      newPassword: z.string().min(8, "New password must be at least 8 characters"),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = getDb();
+      const rows = await db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.id, ctx.user.userId))
+        .limit(1);
+      const user = rows[0];
+      if (!user || !user.password) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Account not found" });
+      }
+      const ok = await comparePassword(input.currentPassword, user.password);
+      if (!ok) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Current password is incorrect" });
+      }
+      const hashed = await hashPassword(input.newPassword);
+      await db
+        .update(schema.users)
+        .set({ password: hashed })
+        .where(eq(schema.users.id, ctx.user.userId));
+      return { success: true };
+    }),
 
   // Get student's overall progress
   getStudentProgress: protectedProcedure.query(async ({ ctx }) => {
