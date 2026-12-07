@@ -1,81 +1,18 @@
 import { Link } from "wouter";
-import { CheckCircle, ArrowRight, FileText, Building2, BookOpen, Zap, Calendar } from "lucide-react";
+import { CheckCircle, ArrowRight, Calendar } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Reveal } from "../components/ui/Reveal";
 import { SectionHeading } from "../components/ui/SectionHeading";
+import { useServices } from "../lib/site-content";
 
 const CALENDLY = "https://calendly.com/ajackstaxservice";
 
-const servicesDetail = [
-  {
-    title: "Individual Tax Returns",
-    icon: FileText,
-    tagline: "For W-2 employees and 1099 contractors",
-    description:
-      "Comprehensive preparation that finds every deduction and credit you're entitled to — nothing left on the table.",
-    price: "Starting at $150",
-    details: [
-      "W-2 and 1099 income reporting",
-      "Self-employment and gig income",
-      "Itemized vs. standard deduction analysis",
-      "Child tax, education, and dependent credits",
-      "Michigan and multi-state returns",
-      "E-filing with direct deposit",
-    ],
-  },
-  {
-    title: "Business Taxes",
-    icon: Building2,
-    tagline: "For LLCs, corporations, and partnerships",
-    description:
-      "Full-service business tax preparation and planning that keeps you compliant and keeps more money in the business.",
-    price: "Starting at $350",
-    details: [
-      "LLC, S-corp (1120-S), C-corp (1120), and partnership (1065) returns",
-      "Quarterly estimated tax planning",
-      "Business deduction maximization",
-      "Payroll tax compliance",
-      "Entity structure guidance",
-      "Year-round advisory access",
-    ],
-  },
-  {
-    title: "Monthly Bookkeeping",
-    icon: BookOpen,
-    tagline: "Monthly bookkeeping, handled for you",
-    description:
-      "Clean books every month, so you always know what you made — and tax time is a folder, not a shoebox.",
-    price: "From $299/month",
-    details: [
-      "Monthly bank and card reconciliation",
-      "Expense categorization and tracking",
-      "P&L, balance sheet, and cash flow reports",
-      "Receipt capture and organization",
-      "Automatic invoice reminders",
-      "Tax-ready records at year end",
-    ],
-    link: "/bookkeeping",
-    linkLabel: "See bookkeeping plans",
-    highlight: true,
-  },
-  {
-    title: "Rapid Refunds",
-    icon: Zap,
-    tagline: "Your money, same day",
-    description:
-      "Get up to $7,000 advanced the same day your return is accepted. No waiting weeks for the IRS.",
-    price: "Call for details",
-    details: [
-      "Same-day advance up to $7,000",
-      "Based on your expected refund",
-      "Direct deposit to your bank",
-      "Transparent terms, no hidden fees",
-      "Available to individuals and businesses",
-    ],
-  },
-];
+// The service rows come from the CMS (useServices) with the live copy as
+// fallback. Editing happens in Admin Dashboard > Content tab.
 
 export default function Services() {
+  const { services } = useServices();
+
   return (
     <div>
       {/* Hero */}
@@ -107,7 +44,7 @@ export default function Services() {
       <section className="py-16 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-8 lg:space-y-12">
-            {servicesDetail.map((service, index) => (
+            {services.map((service, index) => (
               <Reveal key={service.title}>
                 <div
                   className={`relative grid lg:grid-cols-2 gap-8 lg:gap-16 items-center rounded-[2rem] p-8 sm:p-12 overflow-hidden ${
@@ -153,14 +90,14 @@ export default function Services() {
                         service.highlight ? "text-gold-light" : "text-gold-dark"
                       }`}
                     >
-                      {service.price}
+                      {service.pricing}
                     </p>
                     <p
                       className={`leading-relaxed mb-8 max-w-lg ${
                         service.highlight ? "text-white/65" : "text-muted"
                       }`}
                     >
-                      {service.description}
+                      {service.descriptionLong}
                     </p>
                     <div className="flex flex-wrap gap-3.5">
                       {service.link && (

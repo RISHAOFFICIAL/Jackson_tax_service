@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { adminProcedure, router } from "../index.js";
 import { schema, getDb } from "../../db/index.js";
+import { SITE_CONTENT_KEY_SET } from "../../db/site-content.js";
 import { eq, desc, and, count } from "drizzle-orm";
 
 const videoInputSchema = z.object({
@@ -398,7 +399,37 @@ export const adminRouter = router({
     }));
   }),
 
-  // === CONTENT MANAGEMENT ===
+  // === CONTENT MANAGEMENT (CMS) ===
+
+  // Get all services (admin view, including inactive)
+  getAllServices: adminProcedure.query(async () => {
+    const db = getDb();
+    return db
+      .select()
+      .from(schema.services)
+      .orderBy(schema.services.orderIndex);
+  }),
+
+  // Update one site content value (admin only). Keys are whitelisted so
+  // only the known editable pieces of the site can be changed.
+  updateSiteContent: adminProcedure
+    .input(
+      z.object({
+        key: z.string(),
+        value: z.string().max(5000),
+      })
+    )
+    .mutation(async ({ input }) => {
+      if (!SITE_CONTENT_KEY_SET.has(input.key)) {
+        throw new Error("Unknown content key");
+      }
+      const db = getDb();
+      await db
+        .insert(schema.siteContent)
+        .values({ key: input.key, value: input.value })
+        .onDuplicateKeyUpdate({ set: { value: input.value } });
+      return { success: true };
+    }),
 
   // Update service
   updateService: adminProcedure
@@ -411,6 +442,12 @@ export const adminRouter = router({
         features: z.array(z.string()).optional(),
         pricing: z.string().optional(),
         isActive: z.boolean().optional(),
+        tagline: z.string().optional(),
+        descriptionLong: z.string().optional(),
+        details: z.array(z.string()).optional(),
+        link: z.string().optional(),
+        linkLabel: z.string().optional(),
+        highlight: z.boolean().optional(),
       }),
     }))
     .mutation(async ({ input }) => {

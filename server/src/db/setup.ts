@@ -1,5 +1,7 @@
 import mysql from "mysql2/promise";
 import { SETUP_SQL } from "./setup-sql.js";
+import { getDb } from "./index.js";
+import { ensureSiteContentSchema, seedSiteContent } from "./site-content.js";
 
 /**
  * First-boot database setup.
@@ -71,5 +73,25 @@ export async function ensureDatabaseSetup(): Promise<void> {
     await conn.end();
   } catch (err) {
     console.error("Database setup failed (continuing startup):", err);
+  }
+
+  // CMS tables and seed data. Idempotent: creates the siteContent table
+  // and new services columns if missing, inserts default content keys
+  // without overwriting existing values, and syncs the four service rows
+  // to the live page copy only while they still hold the old seed copy.
+  // Runs on every boot so an existing database picks up the CMS on the
+  // next restart after deploy. Never fails startup.
+  try {
+    const db = getDb();
+    await ensureSiteContentSchema(db);
+    const result = await seedSiteContent(db);
+    if (result.servicesSynced.length > 0) {
+      console.log("Site content setup: services synced to live copy:", result.servicesSynced.join(", "));
+    }
+    if (result.servicesSkipped.length > 0) {
+      console.log("Site content setup: services left untouched (already edited):", result.servicesSkipped.join(", "));
+    }
+  } catch (err) {
+    console.error("Site content setup failed (continuing startup):", err);
   }
 }

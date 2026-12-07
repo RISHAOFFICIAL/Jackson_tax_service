@@ -188,7 +188,11 @@ export const videos = mysqlTable(
   })
 );
 
-// Services and FAQs (static content) 
+// Services and FAQs (static content)
+// Services are editable through the CMS (Admin Dashboard > Content tab).
+// Home cards use title/description/features/pricing; the Services page
+// uses tagline/descriptionLong/details. The public pages fall back to
+// the hardcoded live copy when a row or field is empty.
 export const services = mysqlTable(
   "services",
   {
@@ -200,7 +204,28 @@ export const services = mysqlTable(
     pricing: varchar("pricing", { length: 500 }),
     orderIndex: int("orderIndex").default(0),
     isActive: boolean("isActive").default(true),
+    // CMS fields (added Dec 2026)
+    tagline: varchar("tagline", { length: 500 }),
+    descriptionLong: text("descriptionLong"),
+    details: json("details"),
+    link: varchar("link", { length: 500 }),
+    linkLabel: varchar("linkLabel", { length: 255 }),
+    highlight: boolean("highlight").default(false),
     createdAt: timestamp("createdAt").notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt").notNull().defaultNow().onUpdateNow(),
+  }
+);
+
+// Site content (CMS key/value store)
+// One row per editable piece of site text. Public pages read these and
+// fall back to the hardcoded live copy when a key is missing or empty.
+// Admin-only writes go through admin.updateSiteContent.
+export const siteContent = mysqlTable(
+  "siteContent",
+  {
+    key: varchar("key", { length: 191 }).primaryKey(),
+    value: text("value").notNull().default(""),
+    label: varchar("label", { length: 255 }),
     updatedAt: timestamp("updatedAt").notNull().defaultNow().onUpdateNow(),
   }
 );

@@ -4,6 +4,14 @@ import { schema, getDb } from "../../db/index.js";
 import { eq, and } from "drizzle-orm";
 
 export const publicRouter = router({
+  // Get all site content (CMS key/value rows) for public pages.
+  // Public pages merge these over hardcoded defaults, so a missing or
+  // empty database changes nothing visible.
+  getSiteContent: publicProcedure.query(async () => {
+    const db = getDb();
+    return db.select().from(schema.siteContent);
+  }),
+
   // Get all services
   getServices: publicProcedure.query(async () => {
     const db = getDb();

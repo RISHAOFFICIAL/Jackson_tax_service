@@ -1,12 +1,16 @@
 import { Link } from "wouter";
 import { Phone, Mail, MapPin, Calendar, Upload } from "lucide-react";
 import { Button } from "../ui/Button";
+import { useSiteContent, telHref } from "../../lib/site-content";
 
 const CALENDLY = "https://calendly.com/ajackstaxservice";
 const PORTAL = "https://kinlock.cloudtaxoffice.com/proavalon/CoreLink/Index?ReturnUrl=%2fproavalon";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { content } = useSiteContent();
+  const phone = content["contact.phone"];
+  const email = content["contact.email"];
 
   return (
     <footer className="relative bg-primary-deep text-white overflow-hidden">
@@ -98,21 +102,21 @@ export default function Footer() {
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
-                <a href="tel:313-427-4856" className="text-white/70 hover:text-gold-light transition text-[15px]">
-                  313-427-4856
+                <a href={telHref(phone)} className="text-white/70 hover:text-gold-light transition text-[15px]">
+                  {phone}
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
-                <a href="mailto:ajackstaxservice@gmail.com" className="text-white/70 hover:text-gold-light transition text-[15px] break-all">
-                  ajackstaxservice@gmail.com
+                <a href={`mailto:${email}`} className="text-white/70 hover:text-gold-light transition text-[15px] break-all">
+                  {email}
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
                 <span className="text-white/70 text-[15px]">
-                  1938 Burdette<br />
-                  Ferndale, MI 48220
+                  {content["contact.addressLine1"]}<br />
+                  {content["contact.addressLine2"]}
                 </span>
               </li>
             </ul>

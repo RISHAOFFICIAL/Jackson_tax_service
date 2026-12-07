@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Users, CheckCircle, XCircle, Video, MessageCircle, Award,
-  BookOpen, BarChart3, LogOut, Loader2, Search, Trash2, Shield,
+  BookOpen, BarChart3, LogOut, Loader2, Search, Trash2, Shield, FileText,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent, CardHeader } from "../components/ui/Card";
 import { Input } from "../components/ui/Input";
 import { useAuth } from "../lib/auth";
 import { getTrpcClient } from "../lib/trpc-client";
+import ContentTab from "../components/admin/ContentTab";
 
 interface Student {
   id: number;
@@ -155,6 +156,7 @@ export default function AdminDashboard() {
     { id: "videos", label: "Videos", icon: Video },
     { id: "comments", label: "Comments", icon: MessageCircle },
     { id: "certificates", label: "Certificates", icon: Award },
+    { id: "content", label: "Content", icon: FileText },
   ];
 
   if (loading) {
@@ -214,15 +216,17 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* Search */}
-        <div className="mb-6">
-          <Input
-            placeholder="Search students..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-md"
-          />
-        </div>
+        {/* Search (students tab only) */}
+        {activeTab === "students" && (
+          <div className="mb-6">
+            <Input
+              placeholder="Search students..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="max-w-md"
+            />
+          </div>
+        )}
 
         {/* Students Tab */}
         {activeTab === "students" && (
@@ -368,6 +372,9 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         )}
+
+        {/* Content Tab (website CMS) */}
+        {activeTab === "content" && <ContentTab token={token} />}
 
         {/* Certificates Tab */}
         {activeTab === "certificates" && (

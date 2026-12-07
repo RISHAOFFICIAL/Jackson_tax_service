@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Menu, X, Phone, Calendar, Upload, LogIn, GraduationCap, Shield } from "lucide-react";
 import { Button } from "../ui/Button";
 import { useAuth } from "../../lib/auth";
+import { useSiteContent, telHref } from "../../lib/site-content";
 import { cn } from "../../lib/utils";
 
 const navLinks = [
@@ -21,6 +22,8 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [location] = useLocation();
   const { isAuthenticated, isAdmin, user, logout } = useAuth();
+  const { content } = useSiteContent();
+  const phone = content["contact.phone"];
 
   return (
     <header className="sticky top-0 z-50 bg-white/92 backdrop-blur-md border-b border-line">
@@ -156,10 +159,10 @@ export default function Header() {
                   Client Portal
                 </Button>
               </a>
-              <a href="tel:313-427-4856" className="block">
+              <a href={telHref(phone)} className="block">
                 <Button variant="outline" className="w-full">
                   <Phone className="w-4 h-4 mr-2" />
-                  Call 313-427-4856
+                  Call {phone}
                 </Button>
               </a>
               {isAuthenticated ? (

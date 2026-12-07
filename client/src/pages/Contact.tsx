@@ -7,10 +7,10 @@ import { Button } from "../components/ui/Button";
 import { Input, Textarea } from "../components/ui/Input";
 import { Card, CardContent } from "../components/ui/Card";
 import { Reveal } from "../components/ui/Reveal";
+import { useSiteContent, telHref } from "../lib/site-content";
 
 const CALENDLY = "https://calendly.com/ajackstaxservice";
 const PORTAL = "https://kinlock.cloudtaxoffice.com/proavalon/CoreLink/Index?ReturnUrl=%2fproavalon";
-const EMAIL = "ajackstaxservice@gmail.com";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -23,6 +23,9 @@ type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const { content } = useSiteContent();
+  const email = content["contact.email"];
+  const phone = content["contact.phone"];
   const {
     register,
     handleSubmit,
@@ -36,7 +39,7 @@ export default function Contact() {
   const onSubmit = async (data: ContactFormData) => {
     const subject = `Website contact from ${data.name}`;
     const body = `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone}\n\nMessage:\n${data.message}`;
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSubmitted(true);
   };
 
@@ -82,12 +85,12 @@ export default function Contact() {
                     <h2 className="text-2xl font-semibold mb-3">You're one tap away</h2>
                     <p className="text-muted leading-relaxed mb-6">
                       Your email app should now be open with your message addressed
-                      to {EMAIL}. Just press send and we'll take it from there.
+                      to {email}. Just press send and we'll take it from there.
                     </p>
                     <p className="text-muted">
                       Prefer to talk?{" "}
-                      <a href="tel:313-427-4856" className="font-bold text-gold-dark hover:text-primary transition">
-                        Call 313-427-4856
+                      <a href={telHref(phone)} className="font-bold text-gold-dark hover:text-primary transition">
+                        Call {phone}
                       </a>
                     </p>
                   </div>
@@ -148,11 +151,11 @@ export default function Contact() {
                       </span>
                       <div>
                         <p className="font-bold text-primary">Phone</p>
-                        <a href="tel:313-427-4856" className="text-gold-dark font-semibold hover:text-primary transition">
-                          313-427-4856
+                        <a href={telHref(phone)} className="text-gold-dark font-semibold hover:text-primary transition">
+                          {phone}
                         </a>
                         <p className="text-sm text-faint flex items-center gap-1.5 mt-1">
-                          <Clock className="w-3.5 h-3.5" /> Mon–Fri, 9 AM – 5 PM
+                          <Clock className="w-3.5 h-3.5" /> {content["contact.hours"]}
                         </p>
                       </div>
                     </div>
@@ -162,8 +165,8 @@ export default function Contact() {
                       </span>
                       <div>
                         <p className="font-bold text-primary">Email</p>
-                        <a href={`mailto:${EMAIL}`} className="text-gold-dark font-semibold hover:text-primary transition break-all">
-                          {EMAIL}
+                        <a href={`mailto:${email}`} className="text-gold-dark font-semibold hover:text-primary transition break-all">
+                          {email}
                         </a>
                       </div>
                     </div>
@@ -173,7 +176,7 @@ export default function Contact() {
                       </span>
                       <div>
                         <p className="font-bold text-primary">Office</p>
-                        <p className="text-muted">1938 Burdette<br />Ferndale, MI 48220</p>
+                        <p className="text-muted">{content["contact.addressLine1"]}<br />{content["contact.addressLine2"]}</p>
                       </div>
                     </div>
                   </CardContent>

@@ -10,6 +10,7 @@
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
+    "cms:seed": "tsx src/db/seed-site-content.ts",
     "seed": "tsx src/seed.ts"
   },
   "dependencies": {

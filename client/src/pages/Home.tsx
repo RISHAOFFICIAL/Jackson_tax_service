@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import {
-  FileText, Building2, BookOpen, Zap, Star, ShieldCheck, Clock, MapPin,
+  Star, ShieldCheck, Clock, MapPin,
   CheckCircle, ChevronRight, Phone, Calendar, Upload, ArrowRight,
   GraduationCap, BadgeCheck,
 } from "lucide-react";
@@ -9,42 +9,13 @@ import { Card, CardContent } from "../components/ui/Card";
 import { Accordion } from "../components/ui/Accordion";
 import { Reveal } from "../components/ui/Reveal";
 import { SectionHeading } from "../components/ui/SectionHeading";
+import { useSiteContent, useServices, telHref } from "../lib/site-content";
 
 const CALENDLY = "https://calendly.com/ajackstaxservice";
 const PORTAL = "https://kinlock.cloudtaxoffice.com/proavalon/CoreLink/Index?ReturnUrl=%2fproavalon";
 
-const services = [
-  {
-    title: "Individual Tax Returns",
-    description: "W-2 employees and 1099 contractors. Every deduction you deserve, none you don't.",
-    price: "Starting at $150",
-    icon: FileText,
-    features: ["W-2 & 1099 filing", "Self-employment income", "Deduction optimization"],
-  },
-  {
-    title: "Business Taxes",
-    description: "LLCs, S-corps, and partnerships. Stay compliant and keep more of what you earn.",
-    price: "Starting at $350",
-    icon: Building2,
-    features: ["Entity returns (1120, 1120-S, 1065)", "Quarterly estimates", "Year-round planning"],
-  },
-  {
-    title: "Monthly Bookkeeping",
-    description: "Clean books every month, tax-ready year end.",
-    price: "From $299/month",
-    icon: BookOpen,
-    features: ["Monthly reconciliation", "Expense tracking", "Simple monthly reports"],
-    link: "/bookkeeping",
-    linkLabel: "See bookkeeping plans",
-  },
-  {
-    title: "Rapid Refunds",
-    description: "Up to $7,000 advanced the same day your return is accepted.",
-    price: "Call for details",
-    icon: Zap,
-    features: ["Same-day advance", "Direct deposit", "Terms and eligibility apply"],
-  },
-];
+// The services list comes from the CMS (useServices) with the live copy
+// below as fallback. Editing happens in Admin Dashboard > Content tab.
 
 const trustSignals = [
   { icon: MapPin, label: "Ferndale, Michigan" },
@@ -113,6 +84,10 @@ const steps = [
 ];
 
 export default function Home() {
+  const { content } = useSiteContent();
+  const { services } = useServices();
+  const phone = content["contact.phone"];
+
   return (
     <div>
       {/* ---------- Hero ---------- */}
@@ -129,20 +104,18 @@ export default function Home() {
             <div className="animate-hero">
               <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/30 text-gold-light px-4 py-2 rounded-full text-sm font-semibold mb-8">
                 <ShieldCheck className="w-4 h-4" />
-                Serving Metro Detroit since 2020
+                {content["hero.badge"]}
               </div>
 
               <h1 className="text-5xl sm:text-7xl lg:text-[5.25rem] font-semibold leading-[1.02] tracking-tight mb-7">
-                <span className="text-white">Taxes done right,</span>{" "}
+                <span className="text-white">{content["hero.headingLine1"]}</span>{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-light italic">
-                  without the stress.
+                  {content["hero.headingLine2"]}
                 </span>
               </h1>
 
               <p className="text-lg sm:text-xl text-white/70 leading-relaxed max-w-xl mb-10">
-                Expert tax preparation and year-round bookkeeping for individuals
-                and businesses in Ferndale, Michigan — and clients everywhere,
-                virtually.
+                {content["hero.subtext"]}
               </p>
 
               <div className="flex flex-wrap gap-4 mb-12">
@@ -175,9 +148,9 @@ export default function Home() {
                   <span className="text-sm font-medium text-white/70">Five-star client reviews</span>
                 </div>
                 <span className="hidden sm:block w-px h-5 bg-white/15" />
-                <a href="tel:313-427-4856" className="flex items-center gap-2 text-sm font-bold text-white hover:text-gold-light transition">
+                <a href={telHref(phone)} className="flex items-center gap-2 text-sm font-bold text-white hover:text-gold-light transition">
                   <Phone className="w-4 h-4 text-gold" />
-                  313-427-4856
+                  {phone}
                 </a>
               </div>
             </div>
@@ -204,10 +177,10 @@ export default function Home() {
                     </Button>
                   </a>
                   <a
-                    href="tel:313-427-4856"
+                    href={telHref(phone)}
                     className="block text-center text-primary/70 hover:text-gold-dark font-semibold transition"
                   >
-                    or call 313-427-4856
+                    or call {phone}
                   </a>
 
                   <div className="mt-8 pt-7 border-t border-line grid grid-cols-3 gap-4">
@@ -261,7 +234,7 @@ export default function Home() {
                     <service.icon className="w-6 h-6 text-gold" />
                   </span>
                   <h3 className="text-xl font-semibold mb-2">{service.title}</h3>
-                  <p className="text-gold-dark font-bold text-[15px] mb-3">{service.price}</p>
+                  <p className="text-gold-dark font-bold text-[15px] mb-3">{service.pricing}</p>
                   <p className="text-muted text-[15px] leading-relaxed mb-5">{service.description}</p>
                   <ul className="space-y-2.5 mb-6">
                     {service.features.map((f) => (
@@ -513,14 +486,14 @@ export default function Home() {
                   Book appointment
                 </Button>
               </a>
-              <a href="tel:313-427-4856">
+              <a href={telHref(phone)}>
                 <Button
                   variant="outline"
                   size="lg"
                   className="text-lg px-10 py-4 border-white/25 bg-white/5 text-white hover:bg-white/10 hover:border-gold/50 backdrop-blur"
                 >
                   <Phone className="w-5 h-5 mr-2" />
-                  313-427-4856
+                  {phone}
                 </Button>
               </a>
             </div>
