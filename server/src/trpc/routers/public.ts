@@ -1,7 +1,8 @@
 import { z } from "zod";
+import crypto from "node:crypto";
 import { publicProcedure, router } from "../index.js";
 import { schema, getDb } from "../../db/index.js";
-import { eq, and } from "drizzle-orm";
+import { eq, and, gt, isNull } from "drizzle-orm";
 
 export const publicRouter = router({
   // Get all site content (CMS key/value rows) for public pages.
@@ -207,5 +208,121 @@ export const publicRouter = router({
           studentApprovalStatus: user.studentApprovalStatus,
         },
       };
+    }),
+
+  // Forgot password: request a reset link by email.
+  // Always returns the same generic success, whether or not an
+  // account exists for the email, so the endpoint cannot be used to
+  // enumerate accounts. The raw token is emailed once and never
+  // logged or returned; only its SHA-256 hash is stored, with a
+  // 1-hour expiry. If the mailer is not configured, the failure is
+  // logged server-side and the same generic success is returned.
+  requestPasswordReset: publicProcedure
+    .input(z.object({ email: z.string().email() }))
+    .mutation(async ({ input }) => {
+      const db = getDb();
+
+      const result = await db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.email, input.email))
+        .limit(1);
+
+      if (result.length > 0) {
+        const user = result[0];
+        const token = crypto.randomBytes(32).toString("hex");
+        const tokenHash = crypto
+          .createHash("sha256")
+          .update(token)
+          .digest("hex");
+        const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+        await db.insert(schema.passwordResets).values({
+          userId: user.id,
+          tokenHash,
+          expiresAt,
+        });
+
+        const siteUrl =
+          process.env.SITE_URL || "https://www.ajackstax.com";
+        const resetUrl = `${siteUrl.replace(/\/$/, "")}/reset-password?token=${token}`;
+
+        try {
+          const { getMailer } = await import("../../lib/mailer.js");
+          const mailer = getMailer();
+          if (!mailer) {
+            console.error(
+              "Password reset requested but mailer is not configured (missing GMAIL_USER or GMAIL_APP_PASSWORD)"
+            );
+          } else {
+            await mailer.sendPasswordResetEmail(user.email, resetUrl);
+          }
+        } catch (err) {
+          console.error("Failed to send password reset email:", err);
+        }
+      }
+
+      return { success: true };
+    }),
+
+  // Forgot password: reset with a token from the emailed link.
+  // The token is single-use and expires after 1 hour. On success the
+  // new bcrypt-hashed password is set and all other unused tokens
+  // for the account are invalidated.
+  resetPassword: publicProcedure
+    .input(
+      z.object({
+        token: z.string().min(1, "Reset token is required"),
+        newPassword: z
+          .string()
+          .min(8, "New password must be at least 8 characters"),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const db = getDb();
+      const { hashPassword } = await import("../../auth/index.js");
+
+      const tokenHash = crypto
+        .createHash("sha256")
+        .update(input.token)
+        .digest("hex");
+
+      const rows = await db
+        .select()
+        .from(schema.passwordResets)
+        .where(
+          and(
+            eq(schema.passwordResets.tokenHash, tokenHash),
+            isNull(schema.passwordResets.usedAt),
+            gt(schema.passwordResets.expiresAt, new Date())
+          )
+        )
+        .limit(1);
+
+      if (rows.length === 0) {
+        throw new Error("This reset link is invalid or has expired.");
+      }
+
+      const reset = rows[0];
+      const hashedPassword = await hashPassword(input.newPassword);
+
+      await db
+        .update(schema.users)
+        .set({ password: hashedPassword })
+        .where(eq(schema.users.id, reset.userId));
+
+      // Mark this token used, and invalidate any other unused tokens
+      // for the same account.
+      await db
+        .update(schema.passwordResets)
+        .set({ usedAt: new Date() })
+        .where(
+          and(
+            eq(schema.passwordResets.userId, reset.userId),
+            isNull(schema.passwordResets.usedAt)
+          )
+        );
+
+      return { success: true };
     }),
 });

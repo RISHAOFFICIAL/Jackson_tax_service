@@ -2,6 +2,7 @@ import mysql from "mysql2/promise";
 import { SETUP_SQL } from "./setup-sql.js";
 import { getDb } from "./index.js";
 import { ensureSiteContentSchema, seedSiteContent } from "./site-content.js";
+import { ensurePasswordResetsSchema, ensureRishaAdmin } from "./auth-setup.js";
 
 /**
  * First-boot database setup.
@@ -93,5 +94,17 @@ export async function ensureDatabaseSetup(): Promise<void> {
     }
   } catch (err) {
     console.error("Site content setup failed (continuing startup):", err);
+  }
+
+  // Auth tables and owner admin. Idempotent, runs on every boot:
+  // creates the passwordResets table if missing (forgot-password
+  // tokens) and promotes the owner's account to admin if it exists.
+  // Never fails startup.
+  try {
+    const db = getDb();
+    await ensurePasswordResetsSchema(db);
+    await ensureRishaAdmin(db);
+  } catch (err) {
+    console.error("Auth setup failed (continuing startup):", err);
   }
 }

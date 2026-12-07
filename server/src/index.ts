@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import crypto from "node:crypto";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -11,6 +12,14 @@ import { protectedRouter } from "./trpc/routers/protected.js";
 import { adminRouter } from "./trpc/routers/admin.js";
 import { router } from "./trpc/index.js";
 import * as trpcExpress from "@trpc/server/adapters/express";
+import { getDb, schema } from "./db/index.js";
+import { eq } from "drizzle-orm";
+import { generateToken } from "./auth/index.js";
+import {
+  getGoogleConfig,
+  buildGoogleAuthUrl,
+  getGoogleUserFromCode,
+} from "./auth/google.js";
 
 // Combine all routers
 const appRouter = router({
@@ -85,6 +94,124 @@ async function main() {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
   });
 
+  // Google sign-in (OAuth 2.0 authorization code flow).
+  // GET /api/auth/google starts the flow; Google redirects back to
+  // GET /api/auth/google/callback with a code. The callback exchanges
+  // the code, verifies the Google user, links or creates the matching
+  // app account (matched by email first, so an existing account is
+  // reused, never duplicated), issues the app JWT, and redirects to
+  // the login page with the token. No credential is ever logged.
+  const frontendBase = (process.env.SITE_URL || "").replace(/\/$/, "");
+  const loginRedirect = (params: string) =>
+    `${frontendBase}/login${params ? `?${params}` : ""}`;
+
+  app.get("/api/auth/google", (_req, res) => {
+    const config = getGoogleConfig();
+    if (!config) {
+      return res.redirect(loginRedirect("error=google_not_configured"));
+    }
+    const state = crypto.randomBytes(16).toString("hex");
+    res.cookie("google_oauth_state", state, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isProd,
+      maxAge: 10 * 60 * 1000,
+      path: "/api/auth/google",
+    });
+    return res.redirect(buildGoogleAuthUrl(config, state));
+  });
+
+  app.get("/api/auth/google/callback", async (req, res) => {
+    try {
+      const config = getGoogleConfig();
+      if (!config) {
+        return res.redirect(loginRedirect("error=google_not_configured"));
+      }
+      const stateCookie = (req.headers.cookie || "")
+        .split(";")
+        .map((c) => c.trim())
+        .find((c) => c.startsWith("google_oauth_state="))
+        ?.split("=")[1];
+      res.clearCookie("google_oauth_state", { path: "/api/auth/google" });
+      const { code, state } = req.query as { code?: string; state?: string };
+      if (!code || !state || !stateCookie || state !== stateCookie) {
+        return res.redirect(loginRedirect("error=google_state_mismatch"));
+      }
+
+      const googleUser = await getGoogleUserFromCode(config, code);
+      const db = getDb();
+
+      // Match by email first so an existing account (e.g. one created
+      // with a password) is reused and linked, never duplicated.
+      let user = (
+        await db
+          .select()
+          .from(schema.users)
+          .where(eq(schema.users.email, googleUser.email))
+          .limit(1)
+      )[0];
+
+      if (user) {
+        if (user.openId !== googleUser.sub) {
+          await db
+            .update(schema.users)
+            .set({ openId: googleUser.sub })
+            .where(eq(schema.users.id, user.id));
+        }
+      } else {
+        const byOpenId = (
+          await db
+            .select()
+            .from(schema.users)
+            .where(eq(schema.users.openId, googleUser.sub))
+            .limit(1)
+        )[0];
+        if (byOpenId) {
+          user = byOpenId;
+        } else {
+          const inserted = await db
+            .insert(schema.users)
+            .values({
+              name: googleUser.name,
+              email: googleUser.email,
+              password: null,
+              openId: googleUser.sub,
+              role: "user",
+              studentApprovalStatus: "pending",
+            })
+            .$returningId();
+          user = (
+            await db
+              .select()
+              .from(schema.users)
+              .where(eq(schema.users.id, inserted[0].id))
+              .limit(1)
+          )[0];
+        }
+      }
+
+      if (!user) {
+        return res.redirect(loginRedirect("error=google_failed"));
+      }
+
+      await db
+        .update(schema.users)
+        .set({ lastSignedIn: new Date() })
+        .where(eq(schema.users.id, user.id));
+
+      const token = generateToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role as "user" | "admin",
+        name: user.name,
+      });
+      return res.redirect(loginRedirect(`token=${token}`));
+    } catch (err) {
+      console.error("Google sign-in failed:", err);
+      return res.redirect(loginRedirect("error=google_failed"));
+    }
+  });
+
   // tRPC middleware - apply auth rate limiting to login/register
   app.use(
     "/api/trpc",
@@ -95,7 +222,7 @@ async function main() {
       const path = (req.path || "").slice((req.path || "").lastIndexOf("/") + 1);
       const isAuthRoute = path
         .split(",")
-        .some((p) => p === "public.login" || p === "public.register");
+        .some((p) => p === "public.login" || p === "public.register" || p === "public.requestPasswordReset" || p === "public.resetPassword");
       if (isAuthRoute) {
         return authLimiter(req, res, next);
       }

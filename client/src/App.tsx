@@ -7,6 +7,8 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Resources from "./pages/Resources";
 import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import StudentPortal from "./pages/StudentPortal";
 import Certificate from "./pages/Certificate";
 import ChangePassword from "./pages/ChangePassword";
@@ -25,6 +27,8 @@ export default function App() {
         <Route path="/contact" component={Contact} />
         <Route path="/resources" component={Resources} />
         <Route path="/login" component={Login} />
+        <Route path="/forgot-password" component={ForgotPassword} />
+        <Route path="/reset-password" component={ResetPassword} />
         <Route path="/student-portal" component={StudentPortal} />
         <Route path="/certificates/:userId/:bundleId" component={Certificate} />
         <Route path="/change-password" component={ChangePassword} />

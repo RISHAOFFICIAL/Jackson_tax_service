@@ -33,6 +33,28 @@ export const users = mysqlTable(
   })
 );
 
+// Password reset tokens (forgot-password flow).
+// Only the SHA-256 hash of a token is stored; the raw token is emailed
+// once and never logged or returned. Tokens expire after 1 hour and are
+// single-use (usedAt set on successful reset).
+export const passwordResets = mysqlTable(
+  "passwordResets",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: varchar("tokenHash", { length: 128 }).notNull().unique(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    usedAt: timestamp("usedAt"),
+    createdAt: timestamp("createdAt").notNull().defaultNow(),
+  },
+  (table) => ({
+    tokenHashIdx: index("reset_token_hash_idx").on(table.tokenHash),
+    userIdx: index("reset_user_idx").on(table.userId),
+  })
+);
+
 // Video Progress table
 export const videoProgress = mysqlTable(
   "videoProgress",
