@@ -196,11 +196,6 @@ export default function Login() {
               </button>
             </div>
 
-            <div className="mt-4 p-4 bg-surface rounded-lg text-xs text-gray-500">
-              <p className="font-medium mb-1">Demo Accounts:</p>
-              <p>Admin: ajackstaxservice@gmail.com / Admin@123456</p>
-              <p>Students: Register a new account to test the student portal</p>
-            </div>
           </CardContent>
         </Card>
       </div>
