@@ -198,7 +198,7 @@ export async function ensureSiteContentSchema(db: Db): Promise<void> {
     sql.raw(
       "CREATE TABLE IF NOT EXISTS `siteContent` (" +
         "`key` varchar(191) NOT NULL, " +
-        "`value` text NOT NULL DEFAULT '', " +
+        "`value` text NOT NULL, " +
         "`label` varchar(255), " +
         "`updatedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
         "PRIMARY KEY (`key`)" +

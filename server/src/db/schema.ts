@@ -224,7 +224,7 @@ export const siteContent = mysqlTable(
   "siteContent",
   {
     key: varchar("key", { length: 191 }).primaryKey(),
-    value: text("value").notNull().default(""),
+    value: text("value").notNull(),
     label: varchar("label", { length: 255 }),
     updatedAt: timestamp("updatedAt").notNull().defaultNow().onUpdateNow(),
   }
